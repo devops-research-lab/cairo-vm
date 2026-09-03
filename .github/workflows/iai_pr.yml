@@ -1,9 +1,6 @@
 name: Benchmark PR (iai)
-
 on:
-  pull_request:
-    branches: [ '**' ]
-
+  push: null
 jobs:
   fetch-iai-results:
     runs-on: ubuntu-24.04
@@ -16,11 +13,11 @@ jobs:
       uses: actions/cache@v3
       id: cache-iai-results
       with:
-        path: |
-          */target/iai/iai_benchmark/
+        path: '*/target/iai/iai_benchmark/
+
+          '
         key: ${{ runner.os }}-iai-benchmark-cache-${{ github.event.pull_request.base.sha }}
         lookup-only: true
-
     - name: Install Rust
       if: ${{ steps.cache-iai-results.outputs.cache-hit != 'true' }}
       uses: dtolnay/rust-toolchain@1.85.0
@@ -34,16 +31,18 @@ jobs:
         python-version: '3.9'
     - name: Install test dependencies
       if: ${{ steps.cache-iai-results.outputs.cache-hit != 'true' }}
-      run: |
-        pip install -r requirements.txt
+      run: 'pip install -r requirements.txt
+
         sudo apt update
+
         sudo apt install -y valgrind
+
         cargo install --version 0.3.1 iai-callgrind-runner
 
+        '
     - name: Run iai benchmarks
       if: ${{ steps.cache-iai-results.outputs.cache-hit != 'true' }}
       run: make iai-benchmark-action
-
   run-iai-benchmark:
     needs: fetch-iai-results
     runs-on: ubuntu-24.04
@@ -59,19 +58,22 @@ jobs:
       with:
         python-version: '3.9'
     - name: Install test dependencies
-      run: |
-        pip install -r requirements.txt
+      run: 'pip install -r requirements.txt
+
         sudo apt update
+
         sudo apt install -y valgrind
+
         cargo install --version 0.3.1 iai-callgrind-runner
 
+        '
     - name: Restore cache for ${{ github.event.pull_request.base.sha }}
       uses: actions/cache/restore@v3
       with:
-        path: |
-          */target/iai/iai_benchmark/
+        path: '*/target/iai/iai_benchmark/
+
+          '
         key: ${{ runner.os }}-iai-benchmark-cache-${{ github.event.pull_request.base.sha }}
         fail-on-cache-miss: true
-
     - name: Run iai benchmarks
       run: make iai-benchmark-action
